@@ -1,0 +1,92 @@
+import { pgTable, text, serial, integer, boolean, decimal, varchar, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+});
+
+export const insertUserSchema = createInsertSchema(users).pick({
+  username: true,
+  password: true,
+});
+
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
+
+// Stock data schema
+export const stocks = pgTable("stocks", {
+  id: serial("id").primaryKey(),
+  symbol: varchar("symbol", { length: 10 }).notNull().unique(),
+  name: text("name").notNull(),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  eps: decimal("eps", { precision: 10, scale: 2 }).notNull(),
+  peRatio: decimal("pe_ratio", { precision: 10, scale: 2 }).notNull(),
+  fcfPerShare: decimal("fcf_per_share", { precision: 10, scale: 2 }).notNull(),
+  growthRate: decimal("growth_rate", { precision: 6, scale: 2 }).notNull(),
+  roe: decimal("roe", { precision: 6, scale: 2 }).notNull(),
+  debtToEquity: decimal("debt_to_equity", { precision: 6, scale: 2 }).notNull(),
+  currentRatio: decimal("current_ratio", { precision: 6, scale: 2 }).notNull(),
+  revenueGrowth: decimal("revenue_growth", { precision: 6, scale: 2 }).notNull(),
+  earningsStability: text("earnings_stability").notNull(),
+  competitivePosition: text("competitive_position").notNull(),
+  lastUpdated: text("last_updated").notNull(),
+});
+
+export const insertStockSchema = createInsertSchema(stocks).omit({
+  id: true,
+});
+
+export type InsertStock = z.infer<typeof insertStockSchema>;
+export type Stock = typeof stocks.$inferSelect;
+
+// API Schemas
+export const stockResponseSchema = z.object({
+  symbol: z.string(),
+  name: z.string(),
+  price: z.number(),
+  eps: z.number(),
+  peRatio: z.number(),
+  fcfPerShare: z.number(),
+  growthRate: z.number(),
+  roe: z.number(),
+  debtToEquity: z.number(),
+  currentRatio: z.number(),
+  revenueGrowth: z.number(),
+  earningsStability: z.string(),
+  competitivePosition: z.string(),
+  lastUpdated: z.string().optional(), // Date when the financial data was last updated
+  error: z.boolean().optional(),
+  errorMessage: z.string().optional(),
+});
+
+export type StockResponse = z.infer<typeof stockResponseSchema>;
+
+// Sean Ellis Product-Market Fit feedback schema
+export const feedback = pgTable("feedback", {
+  id: serial("id").primaryKey(),
+  satisfaction: text("satisfaction").notNull(), // "very disappointed", "somewhat disappointed", "not disappointed"
+  mainBenefit: text("main_benefit"),
+  improvements: text("improvements"),
+  email: text("email"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertFeedbackSchema = createInsertSchema(feedback).omit({
+  id: true,
+  createdAt: true, 
+});
+
+export const feedbackResponseSchema = z.object({
+  id: z.number(),
+  satisfaction: z.string(),
+  mainBenefit: z.string().nullable(),
+  improvements: z.string().nullable(),
+  email: z.string().nullable(),
+  createdAt: z.date(),
+});
+
+export type InsertFeedback = z.infer<typeof insertFeedbackSchema>;
+export type Feedback = typeof feedback.$inferSelect;

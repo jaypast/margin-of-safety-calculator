@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+    background-color: #F5F7FA;
+  }
+
+  h1, h2, h3, h4, h5 {
+    font-family: 'Playfair Display', serif;
+  }
+}
+
+/* Tooltip styles removed - now using shadcn Tooltip component */
+
+/* Custom input and select styles now provided through StyledInput and StyledSelect components */
+
+/* Tab button styles moved to inline Tailwind classes */
